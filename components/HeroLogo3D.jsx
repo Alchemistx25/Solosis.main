@@ -557,6 +557,12 @@ export function HeroLogo3D() {
       schedule();
     }
 
+    function onPointerCancel() {
+      pointer = undefined;
+      velX = 0;
+      velY = 0;
+    }
+
     function onLostPointerCapture() {
       if (pointer && performance.now() - pointer.t > 90) {
         velX = 0;
@@ -611,6 +617,7 @@ export function HeroLogo3D() {
     reduce.addEventListener('change', schedule);
     stage.addEventListener('pointerdown', onPointerDown);
     stage.addEventListener('pointermove', onPointerMove);
+    stage.addEventListener('pointercancel', onPointerCancel);
     stage.addEventListener('lostpointercapture', onLostPointerCapture);
     stage.addEventListener('dblclick', onDoubleClick);
     stage.addEventListener('keydown', onKeyDown);
@@ -627,6 +634,7 @@ export function HeroLogo3D() {
       reduce.removeEventListener('change', schedule);
       stage.removeEventListener('pointerdown', onPointerDown);
       stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointercancel', onPointerCancel);
       stage.removeEventListener('lostpointercapture', onLostPointerCapture);
       stage.removeEventListener('dblclick', onDoubleClick);
       stage.removeEventListener('keydown', onKeyDown);
