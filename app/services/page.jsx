@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Services',
+  description: 'Web experiences, mobile apps, platforms, and internal tools built by Solosis Software.',
+  alternates: { canonical: '/services' },
 };
 
 export default function ServicesPage() {

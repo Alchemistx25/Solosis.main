@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Process',
+  description: 'A clear scope, a prototype you can try, and a tested product you can take over.',
+  alternates: { canonical: '/process' },
 };
 
 export default function ProcessPage() {

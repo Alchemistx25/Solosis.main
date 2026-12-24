@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 const FOOTER_LINKS = [
   { href: '/', label: 'Home' },
@@ -38,6 +39,9 @@ export function SiteFooter() {
           <div className="footer-cta">
             <p className="footer-heading">Start a project</p>
             <p>Share what you want to build and prepare a project brief in minutes.</p>
+            <a className="footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
             <Link className="button small invert" href="/contact">
               Prepare a brief
             </Link>

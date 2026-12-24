@@ -1,7 +1,10 @@
 import { BriefForm } from '@/components/BriefForm';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 export const metadata = {
   title: 'Contact',
+  description: 'Share what you want to build and reach Solosis Software directly.',
+  alternates: { canonical: '/contact' },
 };
 
 export default function ContactPage() {
@@ -16,10 +19,16 @@ export default function ContactPage() {
             software.
           </h1>
           <p>Tell us what you want to build, who it’s for, and what you’d like it to do.</p>
+          <div className="contact-direct">
+            <p className="contact-label">Email directly</p>
+            <a className="contact-email" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+          </div>
         </div>
         <div className="brief-panel">
           <h2>Prepare a project brief</h2>
-          <p>Copy or download your brief when it’s ready.</p>
+          <p>Open it directly in your email app, or copy and download it for later.</p>
           <BriefForm />
         </div>
       </div>

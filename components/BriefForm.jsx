@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { PROJECT_TYPES, formatBrief } from '@/lib/brief';
+import { PROJECT_TYPES, buildBriefMailto, formatBrief } from '@/lib/brief';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 export function BriefForm() {
   const [status, setStatus] = useState('');
@@ -22,7 +23,15 @@ export function BriefForm() {
       return;
     }
 
-    const action = event.nativeEvent.submitter?.value || 'copy';
+    const action = event.nativeEvent.submitter?.value || 'email';
+
+    if (action === 'email') {
+      window.location.href = buildBriefMailto(result);
+      setStatus(
+        `Opening your email app addressed to ${CONTACT_EMAIL}. If nothing opens, copy or download the brief.`,
+      );
+      return;
+    }
 
     if (action === 'download') {
       const url = URL.createObjectURL(
@@ -33,16 +42,16 @@ export function BriefForm() {
       link.download = 'Solosis_Project_Brief.txt';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus('Brief downloaded.');
+      setStatus(`Brief downloaded. Attach it in an email to ${CONTACT_EMAIL}.`);
       return;
     }
 
     // Write immediately inside the submit gesture so clipboard access isn't lost.
     try {
       await navigator.clipboard.writeText(result.text);
-      setStatus('Brief copied.');
+      setStatus(`Brief copied. Paste it into an email to ${CONTACT_EMAIL}.`);
     } catch {
-      setStatus('Clipboard access is unavailable here. Use Download brief.');
+      setStatus('Clipboard access is unavailable here. Use Open in email or Download brief.');
     }
   }
 
@@ -71,7 +80,10 @@ export function BriefForm() {
         <textarea name="details" maxLength={3000} required />
       </label>
       <div className="form-actions">
-        <button className="button" type="submit" name="action" value="copy">
+        <button className="button" type="submit" name="action" value="email">
+          Open in email
+        </button>
+        <button className="button secondary" type="submit" name="action" value="copy">
           Copy brief
         </button>
         <button className="button secondary" type="submit" name="action" value="download">

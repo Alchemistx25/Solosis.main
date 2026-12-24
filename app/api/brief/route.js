@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { formatBrief } from '@/lib/brief';
+import { buildBriefMailto, formatBrief } from '@/lib/brief';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const ALLOWED_METHODS = 'POST, OPTIONS';
@@ -116,7 +117,8 @@ export async function POST(request) {
   } else if (isForm) {
     const params = new URLSearchParams(bodyResult.raw);
     payload = Object.fromEntries(params);
-    action = params.get('action') === 'copy' ? 'copy' : 'download';
+    const requested = params.get('action');
+    action = requested === 'copy' || requested === 'email' ? requested : 'download';
   } else {
     return NextResponse.json({ error: 'Unsupported content type.' }, { status: 415 });
   }
@@ -134,11 +136,12 @@ export async function POST(request) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
 
-  if (isForm && action === 'copy') {
+  if (isForm && (action === 'copy' || action === 'email')) {
+    const mailtoHref = buildBriefMailto(result);
     return renderHtmlPage({
       title: 'Project brief ready',
       heading: 'Your project brief is ready',
-      body: `<p>Select and copy the text below.</p><textarea readonly aria-label="Project brief">${escapeHtml(result.text)}</textarea>`,
+      body: `<p>Open it in your email app to send to ${escapeHtml(CONTACT_EMAIL)}, or select and copy the text below.</p><textarea readonly aria-label="Project brief">${escapeHtml(result.text)}</textarea><p><a href="${escapeHtml(mailtoHref)}">Email ${escapeHtml(CONTACT_EMAIL)}</a></p>`,
       status: 200,
     });
   }

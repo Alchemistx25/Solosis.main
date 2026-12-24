@@ -139,7 +139,7 @@ const VERTEX_SHADER = [
   '}',
   'void main(){',
   '  point=rotate(pos); nrm=rotate(normal);',
-  '  float scale=3.20;',
+  '  float scale=2.65;',
   '  gl_Position=vec4(point.x*scale/aspect,point.y*scale,3.8-point.z,5.5-point.z);',
   '}',
 ].join('\n');
@@ -290,7 +290,7 @@ function buildCanvasRenderer(stage, model, fallback) {
     }
 
     function project([x, y, z]) {
-      const scale = (height * 1.66) / (5.5 - z);
+      const scale = (height * 1.37) / (5.5 - z);
       return [width / 2 + x * scale, height / 2 - y * scale];
     }
 
@@ -370,23 +370,18 @@ function buildCanvasRenderer(stage, model, fallback) {
 }
 
 export function HeroLogo3D() {
-  const trackRef = useRef(null);
   const stageRef = useRef(null);
   const modelRef = useRef(null);
   const fallbackRef = useRef(null);
   const hintRef = useRef(null);
-  const progressRef = useRef(null);
 
   useEffect(() => {
-    const track = trackRef.current;
     const stage = stageRef.current;
     const model = modelRef.current;
     const fallback = fallbackRef.current;
     const hint = hintRef.current;
-    const progress = progressRef.current;
-    const header = document.querySelector('.site-header');
 
-    if (!track || !stage || !model || !fallback || !hint || !progress) return;
+    if (!stage || !model || !fallback || !hint) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let render;
@@ -405,7 +400,6 @@ export function HeroLogo3D() {
     let liveZ = -0.1;
     let lastTime = 0;
     let frame = 0;
-    let scrollProgress = 0;
 
     function markInteracted() {
       if (!stage.dataset.interacted) stage.dataset.interacted = 'true';
@@ -483,14 +477,6 @@ export function HeroLogo3D() {
       const dt = lastTime ? Math.min(0.05, Math.max(0.001, (time - lastTime) / 1000)) : 1 / 60;
       lastTime = time;
 
-      const headerHeight = header ? header.offsetHeight : 0;
-      const remaining = Math.max(1, track.offsetHeight - track.firstElementChild.offsetHeight);
-      scrollProgress = Math.min(
-        1,
-        Math.max(0, (headerHeight - track.getBoundingClientRect().top) / remaining),
-      );
-      progress.style.transform = `scaleX(${0.12 + 0.88 * scrollProgress})`;
-
       if (!visible) {
         lastTime = 0;
         return;
@@ -513,10 +499,9 @@ export function HeroLogo3D() {
       }
 
       const idle = reduce.matches || pointer ? 0 : Math.sin(time / 1800) * 0.075;
-      const twist = reduce.matches ? 0 : scrollProgress;
-      const goalX = 0.16 - twist * 0.44 + dragY;
-      const goalY = -0.37 + twist * 1.3 + dragX + idle;
-      const goalZ = -0.1 + twist * 0.32;
+      const goalX = 0.16 + dragY;
+      const goalY = -0.37 + dragX + idle;
+      const goalZ = -0.1;
       const ease = reduce.matches ? 1 : 1 - Math.exp(-7.5 * dt);
 
       liveX += (goalX - liveX) * ease;
@@ -613,7 +598,6 @@ export function HeroLogo3D() {
     });
     resizeObserver.observe(stage);
 
-    window.addEventListener('scroll', schedule, { passive: true });
     reduce.addEventListener('change', schedule);
     stage.addEventListener('pointerdown', onPointerDown);
     stage.addEventListener('pointermove', onPointerMove);
@@ -630,7 +614,6 @@ export function HeroLogo3D() {
       if (frame) cancelAnimationFrame(frame);
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener('scroll', schedule);
       reduce.removeEventListener('change', schedule);
       stage.removeEventListener('pointerdown', onPointerDown);
       stage.removeEventListener('pointermove', onPointerMove);
@@ -644,49 +627,41 @@ export function HeroLogo3D() {
   }, []);
 
   return (
-    <div className="hero-track" id="hero-track" ref={trackRef}>
-      <div className="hero">
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            <p className="eyebrow">Independent software studio</p>
-            <h1 id="home-title">
-              Software that
-              <br />
-              feels simple.
-            </h1>
-            <p>
-              We design and build websites, apps, and internal tools around how people actually use
-              them.
-            </p>
-            <div className="actions">
-              <Link className="button invert" href="/services">
-                Explore services
-              </Link>
-              <Link className="button secondary" href="/contact">
-                Start a project
-              </Link>
-            </div>
-          </div>
-          <figure
-            className="figure"
-            ref={stageRef}
-            tabIndex={0}
-            aria-label="Interactive 3D Solosis logo. Scroll, drag or use the arrow keys to rotate. Double-click or press R to reset."
-            aria-describedby="model-hint"
-          >
-            <canvas id="model" ref={modelRef} aria-hidden="true" />
-            <canvas id="model-fallback" ref={fallbackRef} aria-hidden="true" />
-            <figcaption className="model-hint" id="model-hint" ref={hintRef}>
-              Scroll or drag to rotate
-            </figcaption>
-          </figure>
-        </div>
-        <div className="wrap hero-foot">
-          <span>Solosis Software</span>
-          <div className="progress" aria-hidden="true">
-            <span id="progress" ref={progressRef} />
+    <div className="hero">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow">Independent software studio</p>
+          <h1 id="home-title">
+            Software that
+            <br />
+            feels simple.
+          </h1>
+          <p>
+            We design and build websites, apps, and internal tools around how people actually use
+            them.
+          </p>
+          <div className="actions">
+            <Link className="button invert" href="/services">
+              Explore services
+            </Link>
+            <Link className="button secondary" href="/contact">
+              Start a project
+            </Link>
           </div>
         </div>
+        <figure
+          className="figure"
+          ref={stageRef}
+          tabIndex={0}
+          aria-label="Interactive 3D Solosis logo. Drag or use the arrow keys to rotate. Double-click or press R to reset."
+          aria-describedby="model-hint"
+        >
+          <canvas id="model" ref={modelRef} aria-hidden="true" />
+          <canvas id="model-fallback" ref={fallbackRef} aria-hidden="true" />
+          <figcaption className="model-hint" id="model-hint" ref={hintRef}>
+            Drag to rotate
+          </figcaption>
+        </figure>
       </div>
     </div>
   );
