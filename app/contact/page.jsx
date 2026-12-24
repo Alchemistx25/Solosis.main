@@ -27,8 +27,8 @@ export default function ContactPage() {
           </div>
         </div>
         <div className="brief-panel">
-          <h2>Prepare a project brief</h2>
-          <p>Open it directly in your email app, or copy and download it for later.</p>
+          <h2>Send a project brief</h2>
+          <p>Submit it directly here, or open, copy, or download it for your email app.</p>
           <BriefForm />
         </div>
       </div>
