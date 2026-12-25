@@ -128,33 +128,35 @@ export function BriefForm() {
         <button className="button" type="submit" name="action" value="send" disabled={isSending}>
           {isSending ? 'Sending…' : 'Send brief'}
         </button>
-        <button
-          className="button secondary"
-          type="submit"
-          name="action"
-          value="email"
-          disabled={isSending}
-        >
-          Open in email
-        </button>
-        <button
-          className="button secondary"
-          type="submit"
-          name="action"
-          value="copy"
-          disabled={isSending}
-        >
-          Copy
-        </button>
-        <button
-          className="button secondary"
-          type="submit"
-          name="action"
-          value="download"
-          disabled={isSending}
-        >
-          Download
-        </button>
+        <div className="form-actions-secondary">
+          <button
+            className="button secondary"
+            type="submit"
+            name="action"
+            value="email"
+            disabled={isSending}
+          >
+            Open in email
+          </button>
+          <button
+            className="button secondary"
+            type="submit"
+            name="action"
+            value="copy"
+            disabled={isSending}
+          >
+            Copy
+          </button>
+          <button
+            className="button secondary"
+            type="submit"
+            name="action"
+            value="download"
+            disabled={isSending}
+          >
+            Download
+          </button>
+        </div>
       </div>
       <p className="status" role="status" aria-live="polite" id="brief-status">
         {status}
