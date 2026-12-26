@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { buildBriefMailto, formatBrief } from '@/lib/brief';
 import { CONTACT_EMAIL } from '@/lib/site';
+import { readBoundedBody } from '@/lib/http';
 
-const MAX_BODY_BYTES = 16 * 1024;
 const ALLOWED_METHODS = 'POST, OPTIONS';
 
 function escapeHtml(value) {
@@ -43,51 +43,6 @@ function renderHtmlPage({ title, heading, body, status = 200 }) {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
-}
-
-async function readBoundedBody(request) {
-  const rawLength = request.headers.get('content-length');
-  if (rawLength !== null) {
-    const parsedLength = Number(rawLength);
-    if (!Number.isFinite(parsedLength) || parsedLength < 0) {
-      return { status: 400, error: 'Invalid Content-Length header.' };
-    }
-    if (parsedLength > MAX_BODY_BYTES) {
-      return { status: 413, error: 'Request body is too large.' };
-    }
-  }
-
-  if (!request.body) {
-    return { raw: '' };
-  }
-
-  const reader = request.body.getReader();
-  const chunks = [];
-  let totalBytes = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return { status: 413, error: 'Request body is too large.' };
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return { status: 400, error: 'Could not read request body.' };
-  }
-
-  const combined = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return { raw: new TextDecoder('utf-8').decode(combined) };
 }
 
 function methodNotAllowed() {
@@ -163,7 +118,21 @@ export function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: { Allow: ALLOWED_METHODS } });
 }
 
-export const GET = methodNotAllowed;
-export const PUT = methodNotAllowed;
-export const PATCH = methodNotAllowed;
-export const DELETE = methodNotAllowed;
+// Each method needs its own function declaration. Aliasing several exports to
+// one shared identity (export const GET = methodNotAllowed) breaks the App
+// Router build with "Invariant: no direct app page entry found".
+export function GET() {
+  return methodNotAllowed();
+}
+
+export function PUT() {
+  return methodNotAllowed();
+}
+
+export function PATCH() {
+  return methodNotAllowed();
+}
+
+export function DELETE() {
+  return methodNotAllowed();
+}

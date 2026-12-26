@@ -5,7 +5,9 @@ export default function robots() {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: '/api/',
+      // The pages also carry a noindex meta tag; this stops a crawler
+      // spending its budget on them in the first place.
+      disallow: ['/api/', '/admin', '/signin', '/auth/'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

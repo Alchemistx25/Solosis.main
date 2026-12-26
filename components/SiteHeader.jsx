@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BrandMark } from '@/components/BrandMark';
+import { AuthStatus } from '@/components/AuthStatus';
+import { FxButton } from '@/components/FxButton';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
@@ -35,9 +37,18 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <Link className="button small invert" href="/contact">
-          Start a project
-        </Link>
+        <div className="header-actions">
+          <AuthStatus />
+          <FxButton
+            className="small invert"
+            href="/contact"
+            lead="Start"
+            tail=" a project"
+            icon="plus"
+            iconSide="before"
+            label="Start a project"
+          />
+        </div>
       </div>
     </header>
   );

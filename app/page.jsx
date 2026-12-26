@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { HeroLogo3D } from '@/components/HeroLogo3D';
+import { Typewriter } from '@/components/Typewriter';
+import { WordReveal } from '@/components/WordReveal';
+import { MiniModel } from '@/components/MiniModel';
 
 export const metadata = {
   alternates: { canonical: '/' },
@@ -7,14 +10,17 @@ export const metadata = {
 
 const SERVICES = [
   {
+    shape: 'panes',
     title: 'Web experiences',
     description: 'Responsive websites, landing pages, and web apps that make the next step clear.',
   },
   {
+    shape: 'slab',
     title: 'Apps and platforms',
     description: 'Mobile apps, dashboards, and portals designed around day-to-day use.',
   },
   {
+    shape: 'gears',
     title: 'Tools and integrations',
     description: 'Connect the tools you use and automate the work you keep repeating.',
   },
@@ -29,15 +35,18 @@ export default function HomePage() {
           <div className="home-services-head">
             <div>
               <p className="eyebrow">Services</p>
-              <h2 id="home-services-title">What we build.</h2>
+              <Typewriter id="home-services-title" text="What we build." />
             </div>
             <Link className="text-link" href="/services">
               View all services
             </Link>
           </div>
           <div className="home-services-grid">
-            {SERVICES.map(({ title, description }) => (
+            {SERVICES.map(({ shape, title, description }) => (
               <article key={title} className="service-card">
+                <div className="service-figure">
+                  <MiniModel shape={shape} />
+                </div>
                 <h3>{title}</h3>
                 <p>{description}</p>
               </article>
@@ -47,7 +56,7 @@ export default function HomePage() {
       </div>
       <div className="home-close">
         <div className="wrap">
-          <h2>From idea to release.</h2>
+          <WordReveal text="From idea to release." />
           <Link className="button secondary" href="/process">
             See how we work
           </Link>

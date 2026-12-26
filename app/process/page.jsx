@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { FxButton } from '@/components/FxButton';
 
 export const metadata = {
   title: 'Process',
@@ -34,9 +34,14 @@ export default function ProcessPage() {
           </article>
         </div>
         <div className="page-end">
-          <Link className="button" href="/contact">
-            Start a project
-          </Link>
+          <FxButton
+            href="/contact"
+            lead="Start"
+            tail=" a project"
+            icon="plus"
+            iconSide="before"
+            label="Start a project"
+          />
         </div>
       </div>
     </section>
