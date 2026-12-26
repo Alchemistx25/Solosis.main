@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { normalizeBrief } from '@/lib/brief';
+import { formatBrief } from '@/lib/brief';
 import { sendContactToDiscord } from '@/lib/discord';
+import { isSmtpConfigured, sendBriefEmail } from '@/lib/mailer';
 import { readBoundedBody } from '@/lib/http';
+
+// nodemailer needs Node APIs, so this route cannot run on the Edge runtime.
+export const runtime = 'nodejs';
 
 const RATE_LIMIT_COUNT = 3;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
@@ -57,7 +61,10 @@ export async function POST(request) {
     return json({ error: 'Invalid JSON payload.' }, 400);
   }
 
-  const fields = normalizeBrief(payload);
+  // formatBrief wraps the same validation and additionally produces the `text`
+  // and `subject` the mailer needs, so one call covers validation and both
+  // notification channels.
+  const fields = formatBrief(payload);
   if (fields.error) {
     return json({ error: fields.error }, 400);
   }
@@ -91,16 +98,25 @@ export async function POST(request) {
   // gets, making a notification traceable back to its record.
   const messageId = crypto.randomUUID();
 
-  const discord = await sendContactToDiscord({
-    name: fields.name,
-    email: fields.email,
-    projectType: fields.type,
-    details: fields.details,
-    messageId,
-  });
+  // Both channels are attempted together rather than in series: one being slow
+  // should not delay the other, and neither is allowed to reject, so a failure
+  // in one cannot lose the message the other delivered.
+  const [discord, email] = await Promise.all([
+    sendContactToDiscord({
+      name: fields.name,
+      email: fields.email,
+      projectType: fields.type,
+      details: fields.details,
+      messageId,
+    }),
+    sendAdminEmail(fields),
+  ]);
 
   if (!discord.ok) {
     console.error('[contact] discord delivery failed:', discord.error);
+  }
+  if (!email.ok) {
+    console.error('[contact] email delivery failed:', email.error);
   }
 
   const { error: insertError } = await supabase.from('messages').insert({
@@ -111,15 +127,15 @@ export async function POST(request) {
     project_type: fields.type,
     details: fields.details,
     discord_sent: discord.ok,
-    email_sent: false,
+    email_sent: email.ok,
   });
 
   if (insertError) {
     console.error('[contact] insert failed:', insertError.message);
   }
 
-  // Neither channel landed: tell the truth rather than showing a false success.
-  if (!discord.ok && insertError) {
+  // Nothing landed at all: tell the truth rather than showing a false success.
+  if (!discord.ok && !email.ok && insertError) {
     return json(
       { error: 'We could not deliver your message. Please email us directly.' },
       502,
@@ -128,8 +144,28 @@ export async function POST(request) {
 
   return NextResponse.json({
     ok: true,
-    delivered: { discord: discord.ok, stored: !insertError },
+    delivered: { discord: discord.ok, email: email.ok, stored: !insertError },
   });
+}
+
+// Mirrors sendContactToDiscord's contract: never throws, always reports.
+// SMTP being unconfigured is a normal state rather than an error -- Discord is
+// the primary channel and email was added alongside it.
+async function sendAdminEmail(fields) {
+  if (!isSmtpConfigured()) {
+    return { ok: false, error: 'SMTP is not configured.' };
+  }
+  try {
+    await sendBriefEmail({
+      name: fields.name,
+      email: fields.email,
+      subject: fields.subject,
+      text: fields.text,
+    });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error?.message || 'unknown error' };
+  }
 }
 
 export function GET() {

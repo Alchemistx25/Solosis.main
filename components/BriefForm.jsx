@@ -61,6 +61,8 @@ export function BriefForm() {
 
     const action = event.nativeEvent.submitter?.value || 'send';
 
+    // Sending goes through /api/contact, which requires a signed-in session and
+    // fans the message out to Discord, email and the archive in one request.
     if (action === 'send') {
       setSending(true);
       report('Sending…');
@@ -78,9 +80,10 @@ export function BriefForm() {
         }
 
         // Honest about partial delivery rather than showing a blanket success.
-        if (body.delivered && body.delivered.discord === false) {
+        const delivered = body.delivered || {};
+        if (delivered.discord === false && delivered.email === false) {
           report(
-            'Your message was saved, but our notification channel did not confirm. We will still see it — email us directly if you need a faster reply.',
+            'Your message was saved, but neither notification channel confirmed. We will still see it — email us directly if you need a faster reply.',
             false,
           );
         } else {
@@ -138,6 +141,7 @@ export function BriefForm() {
             maxLength={120}
             defaultValue={user?.user_metadata?.full_name || ''}
             key={`name-${user?.id || 'anon'}`}
+            disabled={sending}
             required
           />
         </label>
@@ -150,13 +154,14 @@ export function BriefForm() {
             maxLength={254}
             defaultValue={user?.email || ''}
             key={`email-${user?.id || 'anon'}`}
+            disabled={sending}
             required
           />
         </label>
       </div>
       <label className="select">
         Project type
-        <select name="type" defaultValue={PROJECT_TYPES[0]}>
+        <select name="type" defaultValue={PROJECT_TYPES[0]} disabled={sending}>
           {PROJECT_TYPES.map((type) => (
             <option key={type}>{type}</option>
           ))}
@@ -164,7 +169,7 @@ export function BriefForm() {
       </label>
       <label>
         What do you want to build?
-        <textarea name="details" maxLength={3000} required />
+        <textarea name="details" maxLength={3000} disabled={sending} required />
       </label>
 
       <div className="form-actions">
@@ -195,7 +200,12 @@ export function BriefForm() {
         </p>
       ) : null}
 
-      <p className={`status${isError ? ' status-error' : ''}`} role="status" id="brief-status">
+      <p
+        className={`status${isError ? ' status-error' : ''}`}
+        role="status"
+        aria-live="polite"
+        id="brief-status"
+      >
         {status}
       </p>
     </form>

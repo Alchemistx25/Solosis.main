@@ -3,6 +3,7 @@ node_modules/
 out/
 
 # Secrets: ignore every env file, but keep the checked-in template.
+# `.env.*` rather than `.env*.local`, so a stray .env.production is caught too.
 .env
 .env.*
 !.env.example

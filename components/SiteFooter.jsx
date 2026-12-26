@@ -49,7 +49,11 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <p>© {year} Solosis Software</p>
-          <p>Independent software studio</p>
+          <div className="footer-meta">
+            <Link href="/privacy">Privacy</Link>
+            <span aria-hidden="true">·</span>
+            <span>Independent software studio</span>
+          </div>
         </div>
       </div>
     </footer>

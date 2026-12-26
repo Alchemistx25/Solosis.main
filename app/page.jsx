@@ -26,6 +26,16 @@ const SERVICES = [
   },
 ];
 
+const PROJECTS = [
+  {
+    name: 'Manna Billing Software',
+    meta: 'Private client work · Desktop app',
+    description:
+      'Custom B2B billing software tailored to the business’s workflow, handling GST tax and recurring bills.',
+    tags: ['B2B', 'Desktop software', 'GST tax', 'Recurring bills'],
+  },
+];
+
 export default function HomePage() {
   return (
     <section id="home" data-page aria-labelledby="home-title">
@@ -49,6 +59,32 @@ export default function HomePage() {
                 </div>
                 <h3>{title}</h3>
                 <p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="home-work" aria-labelledby="home-work-title">
+        <div className="wrap">
+          <div className="home-work-head">
+            <p className="eyebrow">Selected work</p>
+            <h2 id="home-work-title">Built for real workflows.</h2>
+          </div>
+          <div className="work-list">
+            {PROJECTS.map(({ name, meta, description, tags }) => (
+              <article key={name} className="work-row">
+                <div className="work-title">
+                  <p className="work-meta">{meta}</p>
+                  <h3>{name}</h3>
+                </div>
+                <div className="work-body">
+                  <p>{description}</p>
+                  <ul className="tag-list" aria-label={`${name} highlights`}>
+                    {tags.map((tag) => (
+                      <li key={tag}>{tag}</li>
+                    ))}
+                  </ul>
+                </div>
               </article>
             ))}
           </div>
